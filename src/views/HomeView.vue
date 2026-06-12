@@ -1,0 +1,268 @@
+<script setup>
+import { RouterLink } from 'vue-router'
+import BaseIcon from '../components/BaseIcon.vue'
+import RoomScene from '../components/rooms/RoomScene.vue'
+import LightsDivider from '../components/LightsDivider.vue'
+import { PROPERTIES, LANDLORD } from '../data/properties'
+import { BUSINESS, waLink } from '../data/business'
+import { openChat } from '../chat/useChat'
+
+const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'm looking for a room.`)
+const landlordWa = waLink(`Hello ${BUSINESS.shortName}! I own a property in Accra and I'm interested in your landlord partnership.`)
+
+const marqueeItems = [
+  'Furnished rooms', 'Monthly MoMo payments', 'Fibre WiFi', 'No 2-year advance',
+  'Verified housemates', 'Bi-weekly cleaning', 'Backup power', 'Community events',
+]
+
+const promises = [
+  {
+    icon: 'wallet',
+    title: 'No advance trap',
+    text: 'Landlords ask for one to two years upfront. We ask for your first month and a one-month refundable deposit. That\'s the whole point of Shared Haven.',
+  },
+  {
+    icon: 'shield',
+    title: 'Housemates you can trust',
+    text: 'Every single tenant passes Ghana Card verification, employment checks and a phone interview before they get a key. You\'ll know who\'s behind the next door.',
+  },
+  {
+    icon: 'bolt',
+    title: 'One payment, zero bills',
+    text: 'WiFi, utilities, bi-weekly cleaning and backup power are all inside your monthly rent. One MoMo payment, one digital receipt, no surprises.',
+  },
+  {
+    icon: 'users',
+    title: 'A community, not just a room',
+    text: 'A WhatsApp group per house, a community manager who actually responds, and monthly events. Some housemates become friends for life.',
+  },
+]
+</script>
+
+<template>
+  <div>
+    <!-- ============================== HERO ============================== -->
+    <section class="relative overflow-hidden">
+      <!-- window-light glow + arch outlines -->
+      <div
+        class="pointer-events-none absolute -top-40 right-[10%] h-[420px] w-[420px] rounded-full bg-sun/10 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        class="pointer-events-none absolute -left-32 top-64 h-[360px] w-[360px] rounded-full bg-mint/[0.07] blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        class="pointer-events-none absolute -right-20 top-24 h-[360px] w-[240px] border-2 border-mist/10"
+        style="border-radius: 999px 999px 0 0"
+        aria-hidden="true"
+      />
+
+      <div class="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.15fr_1fr] lg:pt-20">
+        <div>
+          <p class="kicker rise flex items-center gap-2 text-mint" style="animation-delay: 0.05s">
+            <BaseIcon name="pin" :size="14" />
+            Osu · Adabraka · Labone · Spintex
+          </p>
+          <h1
+            class="rise mt-5 font-display text-5xl leading-[1.04] tracking-tight text-mist sm:text-6xl lg:text-[4.4rem]"
+            style="animation-delay: 0.15s"
+          >
+            One month&rsquo;s rent.<br />
+            <span class="relative inline-block text-sun">
+              Not two years.
+              <svg
+                class="absolute -bottom-3 left-0 w-full text-mint"
+                viewBox="0 0 200 12"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M3 9c30-6 70-7 97-4 31 3 68 2 97-3" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+              </svg>
+            </span>
+          </h1>
+          <p class="rise mt-8 max-w-xl text-lg leading-relaxed text-fog" style="animation-delay: 0.28s">
+            Furnished private rooms in shared homes across Accra — WiFi, utilities and cleaning
+            included, housemates verified, rent paid monthly by MoMo. Move in this week, not after
+            two years of saving.
+          </p>
+          <div class="rise mt-9 flex flex-wrap items-center gap-4" style="animation-delay: 0.4s">
+            <RouterLink to="/rooms" class="btn-mint">
+              See rooms &amp; prices
+              <BaseIcon name="arrow-right" :size="16" />
+            </RouterLink>
+            <button type="button" class="btn-ghost" @click="openChat">
+              <BaseIcon name="chat" :size="16" />
+              Chat to find a room
+            </button>
+          </div>
+          <ul class="rise mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sm font-semibold text-fog" style="animation-delay: 0.5s">
+            <li class="flex items-center gap-1.5"><BaseIcon name="tag" :size="14" /> From GHS 1,400/mo</li>
+            <li class="flex items-center gap-1.5"><BaseIcon name="wifi" :size="14" /> All bills included</li>
+            <li class="flex items-center gap-1.5"><BaseIcon name="shield" :size="14" /> Verified housemates</li>
+            <li class="flex items-center gap-1.5"><BaseIcon name="wallet" :size="14" /> Pay monthly by MoMo</li>
+          </ul>
+        </div>
+
+        <!-- arched room illustration, framed like a doorway -->
+        <div class="rise relative mx-auto w-full max-w-sm" style="animation-delay: 0.35s">
+          <div
+            class="pointer-events-none absolute -left-4 top-8 h-full w-full border-2 border-mist/15 arch"
+            aria-hidden="true"
+          />
+          <div class="arch relative overflow-hidden bg-slate shadow-lifted ring-1 ring-mist/20">
+            <RoomScene variant="hero" />
+          </div>
+          <div class="absolute -bottom-5 left-1/2 -translate-x-1/2">
+            <span class="plate whitespace-nowrap shadow-plate">Room 03 · move-in ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- marquee -->
+      <div class="overflow-hidden border-y-2 border-deep bg-mint py-3.5 text-night" aria-hidden="true">
+        <div class="marquee-track">
+          <span v-for="n in 2" :key="n" class="flex shrink-0 items-center">
+            <span v-for="item in marqueeItems" :key="item + n" class="flex items-center">
+              <span class="px-5 font-display text-lg">{{ item }}</span>
+              <BaseIcon name="key" :size="16" class="text-night/60" />
+            </span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= MOVE-IN MATH ========================= -->
+    <section class="mx-auto max-w-6xl px-5 py-24">
+      <p v-reveal class="kicker text-mint">The advance-rent trap, solved</p>
+      <h2 v-reveal class="mt-3 max-w-2xl font-display text-4xl tracking-tight text-mist sm:text-5xl">
+        What it costs to <span class="text-sun">move in.</span>
+      </h2>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <article v-reveal class="relative overflow-hidden rounded-3xl border border-mist/10 bg-slate/60 p-8 sm:p-10">
+          <p class="kicker text-fog/70">The old way</p>
+          <p class="mt-4 font-mono text-4xl font-bold text-fog sm:text-5xl">GHS 100,000<span class="text-2xl">+</span></p>
+          <p class="mt-4 text-sm leading-relaxed text-fog">
+            A one-bedroom in Osu or Labone runs GHS 2,000–5,000 a month — and landlords routinely
+            demand one to two years upfront before you get a key. The Rent Act says six months
+            maximum; almost nobody enforces it.
+          </p>
+          <p class="mt-5 font-mono text-xs uppercase tracking-widest text-sun">≈ 2 years of salary, locked in a wall</p>
+        </article>
+
+        <article v-reveal="120" class="plan relative overflow-hidden rounded-3xl bg-mint p-8 text-night sm:p-10">
+          <BaseIcon name="key" :size="160" class="pointer-events-none absolute -right-6 -top-6 text-night/10" />
+          <p class="kicker text-night/60">The Shared Haven way</p>
+          <p class="mt-4 font-mono text-4xl font-bold sm:text-5xl">GHS 3,600</p>
+          <p class="mt-4 text-sm leading-relaxed text-night/75">
+            For a GHS 1,800 room: your first month plus a one-month refundable deposit — paid on
+            MoMo, receipt in your phone, keys in your hand. The deposit comes back within 14 days
+            of moving out.
+          </p>
+          <p class="mt-5 font-mono text-xs font-bold uppercase tracking-widest text-night">First month + deposit. That’s all.</p>
+        </article>
+      </div>
+    </section>
+
+    <LightsDivider />
+
+    <!-- ============================ HOUSES ============================ -->
+    <section class="mx-auto max-w-6xl px-5 py-24">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div v-reveal>
+          <p class="kicker text-mint">Four houses, 25 rooms</p>
+          <h2 class="mt-3 font-display text-4xl tracking-tight text-mist sm:text-5xl">
+            Pick your side<br />of <span class="text-sun">the city.</span>
+          </h2>
+        </div>
+        <RouterLink v-reveal to="/rooms" class="btn-ghost">
+          Full pricing <BaseIcon name="arrow-right" :size="15" />
+        </RouterLink>
+      </div>
+
+      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <RouterLink
+          v-for="(p, i) in PROPERTIES"
+          :key="p.id"
+          v-reveal="i * 60"
+          to="/rooms"
+          class="group overflow-hidden rounded-2xl bg-slate ring-1 ring-mist/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted hover:ring-mint/40"
+        >
+          <div class="arch mx-4 mt-4 overflow-hidden">
+            <RoomScene :variant="p.id" class="transition-transform duration-500 group-hover:scale-105" />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display text-lg leading-tight text-mist">{{ p.area }}</h3>
+            <p class="mt-1.5 font-mono text-sm font-bold text-mint">from GHS {{ p.from }}/mo</p>
+            <p v-if="p.femaleFloor" class="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-sun">
+              <BaseIcon name="shield" :size="12" /> Female-only floor
+            </p>
+          </div>
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- =========================== PROMISES ============================ -->
+    <section class="bg-deep py-24 text-mist">
+      <div class="mx-auto max-w-6xl px-5">
+        <p v-reveal class="kicker text-sun">Why young Accra lives with us</p>
+        <h2 v-reveal class="mt-3 max-w-2xl font-display text-4xl leading-tight tracking-tight sm:text-5xl">
+          Decent housing, without <span class="text-mint">the wahala.</span>
+        </h2>
+        <div class="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2">
+          <article v-for="(p, i) in promises" :key="p.title" v-reveal="i * 80" class="flex gap-5">
+            <span class="grid size-12 shrink-0 place-items-center border-2 border-sun/40 text-sun" style="border-radius: 999px 999px 10px 10px">
+              <BaseIcon :name="p.icon" :size="22" />
+            </span>
+            <div>
+              <h3 class="font-display text-xl">{{ p.title }}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-fog">{{ p.text }}</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== LANDLORDS ========================== -->
+    <section class="mx-auto max-w-6xl px-5 pt-24">
+      <div v-reveal class="plan relative overflow-hidden rounded-3xl bg-sun p-10 text-night sm:p-14">
+        <BaseIcon name="building" :size="180" class="pointer-events-none absolute -right-8 -top-8 text-night/10" />
+        <p class="kicker text-night/60">For property owners</p>
+        <h2 class="mt-4 max-w-xl font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+          Your vacant apartment, earning every month.
+        </h2>
+        <p class="mt-5 max-w-xl text-sm leading-relaxed text-night/75">
+          {{ LANDLORD.blurb }} Formal contracts, professional care, verified tenants — and your
+          rent arrives whether the rooms are full or not.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a :href="landlordWa" target="_blank" rel="noopener" class="btn-night">
+            <BaseIcon name="whatsapp" :size="17" /> Talk to us on WhatsApp
+          </a>
+          <RouterLink to="/landlords" class="btn-outline-night">How partnership works</RouterLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== FINAL CTA ========================== -->
+    <section class="mx-auto max-w-6xl px-5 pt-24 text-center">
+      <p v-reveal class="kicker text-sun">Apply today, move in this week</p>
+      <h2 v-reveal class="mx-auto mt-4 max-w-3xl font-display text-4xl leading-tight tracking-tight text-mist sm:text-6xl">
+        Your room is ready<br />when <span class="text-mint">you are.</span>
+      </h2>
+      <p v-reveal class="mx-auto mt-6 max-w-xl text-lg text-fog">
+        Start with the chatbot for prices and availability — or jump straight to a viewing on WhatsApp.
+      </p>
+      <div v-reveal class="mt-9 flex flex-wrap justify-center gap-4">
+        <button type="button" class="btn-mint" @click="openChat">
+          <BaseIcon name="chat" :size="16" /> Find my room
+        </button>
+        <a :href="whatsapp" target="_blank" rel="noopener" class="btn-sun">
+          <BaseIcon name="whatsapp" :size="16" /> Book a viewing
+        </a>
+      </div>
+    </section>
+  </div>
+</template>

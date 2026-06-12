@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Shared Haven — Firestore security rules
+//
+// Paste this whole file into: Firebase Console → Firestore Database → Rules → Publish.
+//
+// Design:
+//  - Anyone may fetch ONE application by its exact code (the website chatbot does
+//    this), but nobody can list/enumerate the collection. Public application docs
+//    hold only a first name, the room, the rent and the status — never contact info.
+//  - Applicant phone numbers live in `applicationPrivate`, readable by staff only.
+//  - Only the allowlisted staff accounts below can write anything.
+//
+// To add a staff member: create their account in Firebase Authentication,
+// then add their UID to the isStaff() list and re-publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isStaff() {
+      return request.auth != null && request.auth.uid in [
+        'REPLACE_WITH_STAFF_UID'  // TODO: paste the staff account UID here
+      ];
+    }
+
+    // public application log — single-document reads only
+    match /applications/{code} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update, delete: if isStaff();
+    }
+
+    // applicant contact details — staff only
+    match /applicationPrivate/{code} {
+      allow read, write: if isStaff();
+    }
+
+    // application number counter — staff only
+    match /meta/{docId} {
+      allow read, write: if isStaff();
+    }
+
+    // everything else: denied
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
