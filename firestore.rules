@@ -19,7 +19,8 @@ service cloud.firestore {
 
     function isStaff() {
       return request.auth != null && request.auth.uid in [
-        'mGvLm8D7OhgstOU14V9yBqKQDXh2'  // brightmorkli37@gmail.com (staff)
+        'mGvLm8D7OhgstOU14V9yBqKQDXh2',  // brightmorkli37@gmail.com (staff)
+        '2Rg06P2moUUbNysfYDTpbJUwPAa2'   // shared.haven@gmail.com (staff)
       ];
     }
 

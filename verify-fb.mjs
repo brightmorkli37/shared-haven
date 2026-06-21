@@ -12,9 +12,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
 const db = getFirestore(app)
-const pw = process.argv[2]
 try {
-  const cred = await signInWithEmailAndPassword(auth, 'brightmorkli37@gmail.com', pw)
+  const cred = await signInWithEmailAndPassword(auth, 'shared.haven@gmail.com', process.argv[2])
   console.log('AUTH OK — uid', cred.user.uid)
   const snap = await getDocs(query(collection(db, 'applications'), limit(5)))
   console.log('FIRESTORE OK — staff list allowed. docs:', snap.size)
