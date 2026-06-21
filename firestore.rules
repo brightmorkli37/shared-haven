@@ -19,7 +19,7 @@ service cloud.firestore {
 
     function isStaff() {
       return request.auth != null && request.auth.uid in [
-        'REPLACE_WITH_STAFF_UID'  // TODO: paste the staff account UID here
+        'mGvLm8D7OhgstOU14V9yBqKQDXh2'  // brightmorkli37@gmail.com (staff)
       ];
     }
 

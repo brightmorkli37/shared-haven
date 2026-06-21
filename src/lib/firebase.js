@@ -3,18 +3,14 @@ import { getFirestore } from 'firebase/firestore'
 
 // This config is public by design — Firestore security rules (see firestore.rules)
 // are what protect the data, not these keys.
-//
-// TODO: create the "shared-haven" project in the Firebase Console, enable
-// Firestore + Email/Password Authentication, then paste the web app config here.
-// Until then the site runs in demo mode: the chatbot answers application lookups
-// from a small built-in sample, and /admin shows setup instructions.
 const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT.firebaseapp.com',
-  projectId: 'YOUR_PROJECT',
-  storageBucket: 'YOUR_PROJECT.firebasestorage.app',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyCY9YEez4FBOkG9rvoPiTTxGhpRL_NIy6A',
+  authDomain: 'shared-haven.firebaseapp.com',
+  projectId: 'shared-haven',
+  storageBucket: 'shared-haven.firebasestorage.app',
+  messagingSenderId: '375411168284',
+  appId: '1:375411168284:web:61a33e81fa5b8effccfbd9',
+  measurementId: 'G-R5K3JJN1P7',
 }
 
 export const isConfigured = !Object.values(firebaseConfig).some((v) => v.startsWith('YOUR_'))
