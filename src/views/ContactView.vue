@@ -1,10 +1,40 @@
 <script setup>
+import { ref, onMounted } from 'vue'
 import BaseIcon from '../components/BaseIcon.vue'
 import { BUSINESS, waLink } from '../data/business'
 import { PROPERTIES } from '../data/properties'
 import { openChat } from '../chat/useChat'
 
 const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'd like to talk about a room.`)
+
+const isOpenNow = ref(false)
+
+function checkOpenStatus() {
+  const now = new Date()
+  
+  // Ghana is on GMT/UTC+0 timezone all year.
+  // We can calculate UTC time directly.
+  const utcDay = now.getUTCDay() // 0 = Sun, 1 = Mon, ... 6 = Sat
+  const utcHours = now.getUTCHours()
+  const utcMinutes = now.getUTCMinutes()
+  const timeInMinutes = utcHours * 60 + utcMinutes
+
+  if (utcDay >= 1 && utcDay <= 5) {
+    // Mon - Fri: 9am (540) to 6pm (1080)
+    isOpenNow.value = timeInMinutes >= 540 && timeInMinutes <= 1080
+  } else if (utcDay === 6) {
+    // Sat: 10am (600) to 4pm (960)
+    isOpenNow.value = timeInMinutes >= 600 && timeInMinutes <= 960
+  } else {
+    // Sun: Closed
+    isOpenNow.value = false
+  }
+}
+
+onMounted(() => {
+  checkOpenStatus()
+  setInterval(checkOpenStatus, 60000)
+})
 </script>
 
 <template>
@@ -24,7 +54,7 @@ const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'd like to talk about a r
     <div class="mt-14 grid gap-8 lg:grid-cols-[1fr_1.15fr]">
       <!-- info column -->
       <div class="space-y-6">
-        <div v-reveal class="plan rounded-3xl bg-slate p-8 text-mist ring-1 ring-mist/10">
+        <div v-reveal class="plan rounded-3xl bg-slate/30 border border-mist/10 p-8 text-mist glass">
           <div class="flex items-start gap-4">
             <span class="grid size-12 shrink-0 place-items-center bg-night text-sun" style="border-radius: 999px 999px 10px 10px">
               <BaseIcon name="pin" :size="22" />
@@ -46,7 +76,16 @@ const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'd like to talk about a r
               <BaseIcon name="clock" :size="22" />
             </span>
             <div class="flex-1">
-              <h2 class="font-display text-xl">Support hours</h2>
+              <div class="flex items-center justify-between gap-4 flex-wrap">
+                <h2 class="font-display text-xl">Support hours</h2>
+                <span 
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                  :class="isOpenNow ? 'bg-mint text-night shadow-glow' : 'bg-sun text-night shadow-plate'"
+                >
+                  <span class="size-1.5 rounded-full animate-pulse bg-current" />
+                  {{ isOpenNow ? 'Open Now' : 'Closed' }}
+                </span>
+              </div>
               <ul class="mt-3 space-y-2 text-sm">
                 <li v-for="h in BUSINESS.hours" :key="h.days" class="flex justify-between gap-4 text-fog">
                   <span>{{ h.days }}</span>
@@ -71,27 +110,32 @@ const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'd like to talk about a r
           </div>
         </div>
 
-        <div v-reveal="100" class="rounded-3xl bg-mint p-8 text-night">
-          <h2 class="font-display text-2xl">WhatsApp is fastest</h2>
-          <p class="mt-2 text-sm leading-relaxed text-night/75">
-            Viewings, applications, landlord offers, maintenance — one number handles everything,
-            and you keep the paper trail.
-          </p>
-          <a
-            :href="whatsapp"
-            target="_blank"
-            rel="noopener"
-            class="btn-night mt-6 w-full"
-          >
-            <BaseIcon name="whatsapp" :size="18" /> {{ BUSINESS.whatsappDisplay }}
-          </a>
-          <button
-            type="button"
-            class="mt-3 w-full text-center text-sm font-bold text-night/70 underline decoration-night/40 underline-offset-4 hover:text-night"
-            @click="openChat"
-          >
-            After hours? Ask the chatbot instead
-          </button>
+        <div v-reveal="100" class="rounded-3xl bg-mint p-8 text-night border border-mint shadow-lifted relative overflow-hidden flex flex-col justify-between">
+          <BaseIcon name="whatsapp" :size="120" class="pointer-events-none absolute -right-3 -top-3 text-night/10" />
+          <div>
+            <h2 class="font-display text-2xl">WhatsApp is fastest</h2>
+            <p class="mt-2 text-sm leading-relaxed text-night/75">
+              Viewings, applications, landlord offers, maintenance — one number handles everything,
+              and you keep the paper trail.
+            </p>
+          </div>
+          <div>
+            <a
+              :href="whatsapp"
+              target="_blank"
+              rel="noopener"
+              class="btn-night mt-6 w-full cursor-pointer"
+            >
+              <BaseIcon name="whatsapp" :size="18" /> {{ BUSINESS.whatsappDisplay }}
+            </a>
+            <button
+              type="button"
+              class="mt-3 w-full text-center text-sm font-bold text-night/70 underline decoration-night/40 underline-offset-4 hover:text-night cursor-pointer"
+              @click="openChat"
+            >
+              After hours? Ask the chatbot instead
+            </button>
+          </div>
         </div>
       </div>
 
@@ -110,7 +154,7 @@ const whatsapp = waLink(`Hello ${BUSINESS.shortName}! I'd like to talk about a r
     </div>
 
     <!-- viewing hint -->
-    <div v-reveal class="mt-10 flex flex-wrap items-center gap-4 rounded-2xl border border-mist/15 bg-slate/60 px-6 py-5">
+    <div v-reveal class="mt-10 flex flex-wrap items-center gap-4 rounded-3xl border border-mist/10 bg-slate/30 px-6 py-5 glass hover-glow transition-all duration-300">
       <BaseIcon name="key" :size="20" class="text-sun" />
       <p class="text-sm text-fog">
         <strong class="text-mist">Booking a viewing:</strong> message us on WhatsApp with the

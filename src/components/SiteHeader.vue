@@ -1,10 +1,11 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseIcon from './BaseIcon.vue'
 import { openChat } from '../chat/useChat'
 
 const open = ref(false)
+const isLight = ref(false)
 
 const links = [
   { to: '/', label: 'Home' },
@@ -13,6 +14,21 @@ const links = [
   { to: '/landlords', label: 'For Landlords' },
   { to: '/contact', label: 'Contact' },
 ]
+
+onMounted(() => {
+  isLight.value = document.documentElement.classList.contains('light')
+})
+
+function toggleTheme() {
+  isLight.value = !isLight.value
+  if (isLight.value) {
+    document.documentElement.classList.add('light')
+    localStorage.setItem('sh_theme', 'light')
+  } else {
+    document.documentElement.classList.remove('light')
+    localStorage.setItem('sh_theme', 'dark')
+  }
+}
 
 function chat() {
   open.value = false
@@ -48,6 +64,16 @@ function chat() {
       </nav>
 
       <div class="flex items-center gap-3">
+        <!-- Theme Toggle Button -->
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-full border border-mist/20 text-mist bg-slate/40 transition hover:bg-slate hover:border-mist/40 cursor-pointer"
+          :aria-label="isLight ? 'Switch to dark theme' : 'Switch to light theme'"
+          @click="toggleTheme"
+        >
+          <BaseIcon :name="isLight ? 'moon' : 'sun'" :size="18" />
+        </button>
+
         <button type="button" class="btn-mint hidden !py-2.5 sm:inline-flex" @click="chat">
           <BaseIcon name="chat" :size="17" />
           Find your room

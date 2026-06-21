@@ -15,6 +15,7 @@ const ICONS = {
     '<path d="M5 21V5.5L12 3l7 2.5V21"/><path d="M3.5 21h17"/><path d="M9 8.5h1.5M13.5 8.5H15M9 12h1.5M13.5 12H15"/><path d="M10.5 21v-3.5h3V21"/>',
   door: '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="14.5" cy="12" r=".7"/>',
   sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   key: '<circle cx="8" cy="15" r="3.6"/><path d="M10.8 12.2 20 3"/><path d="M16.5 6.5 19 9M14 9l2 2"/>',
   bed: '<path d="M3 6v13M21 19v-6a3 3 0 0 0-3-3h-7v5"/><path d="M3 15h18"/><circle cx="7" cy="10.5" r="1.6"/>',
   sofa: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3z"/><path d="M6.5 19v1.5M17.5 19v1.5"/>',

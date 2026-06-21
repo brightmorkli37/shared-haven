@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        const theme = localStorage.getItem('sh_theme') || 'light';
+        if (theme === 'light') {
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Shared Haven Co-Living — furnished private rooms in Osu, Adabraka, Labone & Spintex, Accra. Pay monthly by MoMo, not two years in advance. WiFi, utilities and cleaning included, housemates verified."

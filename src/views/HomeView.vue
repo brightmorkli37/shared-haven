@@ -1,9 +1,10 @@
 <script setup>
+import { ref, computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseIcon from '../components/BaseIcon.vue'
 import RoomScene from '../components/rooms/RoomScene.vue'
 import LightsDivider from '../components/LightsDivider.vue'
-import { PROPERTIES, LANDLORD } from '../data/properties'
+import { PROPERTIES, LANDLORD, MOVE_IN } from '../data/properties'
 import { BUSINESS, waLink } from '../data/business'
 import { openChat } from '../chat/useChat'
 
@@ -14,6 +15,42 @@ const marqueeItems = [
   'Furnished rooms', 'Monthly MoMo payments', 'Fibre WiFi', 'No 2-year advance',
   'Verified housemates', 'Bi-weekly cleaning', 'Backup power', 'Community events',
 ]
+
+// Calculator state
+const calcPropertyId = ref(PROPERTIES[0].id)
+const calcRoomType = ref(PROPERTIES[0].options[0].type)
+const calcAutoPay = ref(true)
+
+// Sync room type when property changes
+watch(calcPropertyId, (newId) => {
+  const prop = PROPERTIES.find(p => p.id === newId)
+  if (prop && !prop.options.some(o => o.type === calcRoomType.value)) {
+    calcRoomType.value = prop.options[0].type
+  }
+})
+
+const selectedProp = computed(() => PROPERTIES.find(p => p.id === calcPropertyId.value) || PROPERTIES[0])
+const selectedRoom = computed(() => selectedProp.value.options.find(o => o.type === calcRoomType.value) || selectedProp.value.options[0])
+
+const baseRent = computed(() => selectedRoom.value.price)
+const actualRent = computed(() => {
+  if (calcAutoPay.value) {
+    return Math.round(baseRent.value * (1 - MOVE_IN.autoPayDiscount / 100))
+  }
+  return baseRent.value
+})
+
+const sharedHavenDeposit = computed(() => actualRent.value) // 1 month deposit
+const sharedHavenTotal = computed(() => actualRent.value + sharedHavenDeposit.value)
+
+// Traditional Advance calculations
+const traditionalAdvanceMonths = ref(24) // Accra landlords usually ask for 2 years (24 months)
+const traditionalTotalAdvance = computed(() => baseRent.value * traditionalAdvanceMonths.value)
+const traditionalAgentFee = computed(() => Math.round(traditionalTotalAdvance.value * 0.10)) // 10% agent fee
+const traditionalTotal = computed(() => traditionalTotalAdvance.value + traditionalAgentFee.value)
+
+const upfrontSavings = computed(() => traditionalTotal.value - sharedHavenTotal.value)
+const savingsPercent = computed(() => Math.round((upfrontSavings.value / traditionalTotal.value) * 100))
 
 const promises = [
   {
@@ -135,34 +172,149 @@ const promises = [
 
     <!-- ========================= MOVE-IN MATH ========================= -->
     <section class="mx-auto max-w-6xl px-5 py-24">
-      <p v-reveal class="kicker text-mint">The advance-rent trap, solved</p>
+      <p v-reveal class="kicker text-mint">Interactive calculator</p>
       <h2 v-reveal class="mt-3 max-w-2xl font-display text-4xl tracking-tight text-mist sm:text-5xl">
-        What it costs to <span class="text-sun">move in.</span>
+        Calculate your <span class="text-sun">move-in cost.</span>
       </h2>
 
-      <div class="mt-12 grid gap-6 md:grid-cols-2">
-        <article v-reveal class="relative overflow-hidden rounded-3xl border border-mist/10 bg-slate/60 p-8 sm:p-10">
-          <p class="kicker text-fog/70">The old way</p>
-          <p class="mt-4 font-mono text-4xl font-bold text-fog sm:text-5xl">GHS 100,000<span class="text-2xl">+</span></p>
-          <p class="mt-4 text-sm leading-relaxed text-fog">
-            A one-bedroom in Osu or Labone runs GHS 2,000–5,000 a month — and landlords routinely
-            demand one to two years upfront before you get a key. The Rent Act says six months
-            maximum; almost nobody enforces it.
-          </p>
-          <p class="mt-5 font-mono text-xs uppercase tracking-widest text-sun">≈ 2 years of salary, locked in a wall</p>
-        </article>
+      <div class="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <!-- Left: Interactive Controls -->
+        <div v-reveal class="plan rounded-3xl bg-slate/50 p-6 sm:p-8 border border-mist/10 glass flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-xl text-mist mb-6">Choose your ideal room setup</h3>
+            
+            <!-- House selector -->
+            <div class="mb-6">
+              <span class="kicker text-[10px] text-fog/70 block mb-3">1. Select Neighbourhood / House</span>
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <button 
+                  v-for="p in PROPERTIES" 
+                  :key="p.id" 
+                  type="button" 
+                  class="px-3 py-2.5 rounded-xl border text-xs font-bold text-center transition-all duration-200 cursor-pointer"
+                  :class="calcPropertyId === p.id ? 'bg-mint text-night border-mint shadow-glow' : 'bg-night/40 text-fog border-mist/10 hover:border-mist/30 hover:text-mist'"
+                  @click="calcPropertyId = p.id"
+                >
+                  {{ p.area }}
+                </button>
+              </div>
+            </div>
 
-        <article v-reveal="120" class="plan relative overflow-hidden rounded-3xl bg-mint p-8 text-night sm:p-10">
-          <BaseIcon name="key" :size="160" class="pointer-events-none absolute -right-6 -top-6 text-night/10" />
-          <p class="kicker text-night/60">The Shared Haven way</p>
-          <p class="mt-4 font-mono text-4xl font-bold sm:text-5xl">GHS 3,600</p>
-          <p class="mt-4 text-sm leading-relaxed text-night/75">
-            For a GHS 1,800 room: your first month plus a one-month refundable deposit — paid on
-            MoMo, receipt in your phone, keys in your hand. The deposit comes back within 14 days
-            of moving out.
-          </p>
-          <p class="mt-5 font-mono text-xs font-bold uppercase tracking-widest text-night">First month + deposit. That’s all.</p>
-        </article>
+            <!-- Room Type selector -->
+            <div class="mb-6">
+              <span class="kicker text-[10px] text-fog/70 block mb-3">2. Select Room Class</span>
+              <div class="grid gap-3 sm:grid-cols-3">
+                <button 
+                  v-for="o in selectedProp.options" 
+                  :key="o.type" 
+                  type="button" 
+                  class="px-4 py-3 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer"
+                  :class="calcRoomType === o.type ? 'bg-sun text-night border-sun shadow-plate' : 'bg-night/40 text-fog border-mist/10 hover:border-mist/30 hover:text-mist'"
+                  @click="calcRoomType = o.type"
+                >
+                  <span>{{ o.type.split(' · ')[0] }}</span>
+                  <span class="font-mono text-xs opacity-85">GHS {{ o.price.toLocaleString() }}/mo</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto pay toggle -->
+            <div class="mb-6 flex items-center justify-between p-4 rounded-2xl bg-night/40 border border-mist/10">
+              <div>
+                <span class="text-sm font-bold text-mist flex items-center gap-2">
+                  <BaseIcon name="wallet" :size="16" class="text-mint" /> 
+                  Enable MoMo Auto-Pay
+                </span>
+                <span class="text-xs text-fog block mt-0.5">Saves {{ MOVE_IN.autoPayDiscount }}% off your rent every single month</span>
+              </div>
+              <button 
+                type="button" 
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
+                :class="calcAutoPay ? 'bg-mint' : 'bg-slate'"
+                @click="calcAutoPay = !calcAutoPay"
+                role="switch"
+                :aria-checked="calcAutoPay"
+              >
+                <span 
+                  class="pointer-events-none inline-block size-5 transform rounded-full bg-night shadow ring-0 transition duration-200 ease-in-out" 
+                  :class="calcAutoPay ? 'translate-x-5' : 'translate-x-0'"
+                />
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-mist/10 pt-5 mt-4">
+            <p class="text-xs text-fog leading-relaxed">
+              * The standard deposit is exactly <strong class="text-mist">1 month's rent</strong>, which is fully refundable within 14 days of move-out. No agent fee, commission, or registration fee.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: The Comparison Math -->
+        <div v-reveal="120" class="flex flex-col gap-6">
+          <!-- Shared Haven Cost Card -->
+          <div class="rounded-3xl bg-mint p-8 text-night shadow-lifted relative overflow-hidden flex-1 flex flex-col justify-between">
+            <BaseIcon name="key" :size="120" class="pointer-events-none absolute -right-4 -top-4 text-night/10" />
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="kicker text-night/60">Shared Haven Move-in</span>
+                <span class="plate bg-night/10 border-night/20 text-night text-[9px] font-bold">Recommended</span>
+              </div>
+              <p class="mt-4 font-mono text-5xl font-extrabold tracking-tight">GHS {{ sharedHavenTotal.toLocaleString() }}</p>
+              
+              <div class="mt-6 space-y-2.5 font-mono text-sm border-t border-night/10 pt-5">
+                <div class="flex justify-between">
+                  <span class="opacity-75">First Month's Rent:</span>
+                  <span class="font-bold">GHS {{ actualRent.toLocaleString() }} <span v-if="calcAutoPay" class="text-xs font-normal opacity-85">(-{{ MOVE_IN.autoPayDiscount }}%)</span></span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="opacity-75">Refundable Deposit:</span>
+                  <span class="font-bold">GHS {{ sharedHavenDeposit.toLocaleString() }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="opacity-75">Agent / Signing Fees:</span>
+                  <span class="font-bold text-mint-deep">GHS 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 bg-night/20 rounded-2xl p-4 border border-night/10 text-xs">
+              <strong class="block text-night">You save GHS {{ upfrontSavings.toLocaleString() }} upfront!</strong>
+              <span class="opacity-75 block mt-0.5">That is {{ savingsPercent }}% less capital locked away on day one compared to a traditional lease.</span>
+            </div>
+          </div>
+
+          <!-- Traditional Rental Cost Card -->
+          <div class="rounded-3xl bg-slate/40 border border-mist/10 p-6 text-mist flex flex-col justify-between glass">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="kicker text-fog/70">Traditional Accra Landlord</span>
+                <div class="flex gap-2 items-center">
+                  <span class="text-xs text-fog">Tenancy length:</span>
+                  <select 
+                    v-model="traditionalAdvanceMonths" 
+                    class="bg-night/60 border border-mist/10 rounded-lg px-2 py-1 text-xs text-mist font-bold focus:outline-none"
+                  >
+                    <option :value="12">12 months</option>
+                    <option :value="24">24 months</option>
+                  </select>
+                </div>
+              </div>
+              <p class="mt-3 font-mono text-3xl font-bold text-fog">GHS {{ traditionalTotal.toLocaleString() }}</p>
+
+              <div class="mt-4 space-y-2 font-mono text-xs text-fog">
+                <div class="flex justify-between">
+                  <span>{{ traditionalAdvanceMonths }} Months Advance:</span>
+                  <span class="font-bold text-mist">GHS {{ traditionalTotalAdvance.toLocaleString() }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>10% Agent Commission + Fees:</span>
+                  <span class="font-bold text-mist">GHS {{ traditionalAgentFee.toLocaleString() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -188,17 +340,21 @@ const promises = [
           :key="p.id"
           v-reveal="i * 60"
           to="/rooms"
-          class="group overflow-hidden rounded-2xl bg-slate ring-1 ring-mist/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted hover:ring-mint/40"
+          class="group overflow-hidden rounded-3xl bg-slate/30 border border-mist/10 glass hover-glow transition-all duration-300 hover:scale-[1.02] flex flex-col justify-between"
         >
-          <div class="arch mx-4 mt-4 overflow-hidden">
-            <RoomScene :variant="p.id" class="transition-transform duration-500 group-hover:scale-105" />
+          <div>
+            <div class="arch mx-4 mt-4 overflow-hidden bg-slate/50">
+              <RoomScene :variant="p.id" class="transition-transform duration-500 group-hover:scale-105" />
+            </div>
+            <div class="p-5">
+              <h3 class="font-display text-lg leading-tight text-mist">{{ p.area }}</h3>
+              <p class="mt-1.5 font-mono text-sm font-bold text-mint">from GHS {{ p.from.toLocaleString() }}/mo</p>
+            </div>
           </div>
-          <div class="p-5">
-            <h3 class="font-display text-lg leading-tight text-mist">{{ p.area }}</h3>
-            <p class="mt-1.5 font-mono text-sm font-bold text-mint">from GHS {{ p.from }}/mo</p>
-            <p v-if="p.femaleFloor" class="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-sun">
-              <BaseIcon name="shield" :size="12" /> Female-only floor
-            </p>
+          <div class="px-5 pb-5 pt-0">
+            <span v-if="p.femaleFloor" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-sun uppercase tracking-wider">
+              <BaseIcon name="shield" :size="12" /> Female floor
+            </span>
           </div>
         </RouterLink>
       </div>
@@ -247,21 +403,23 @@ const promises = [
     </section>
 
     <!-- ========================== FINAL CTA ========================== -->
-    <section class="mx-auto max-w-6xl px-5 pt-24 text-center">
-      <p v-reveal class="kicker text-sun">Apply today, move in this week</p>
-      <h2 v-reveal class="mx-auto mt-4 max-w-3xl font-display text-4xl leading-tight tracking-tight text-mist sm:text-6xl">
-        Your room is ready<br />when <span class="text-mint">you are.</span>
-      </h2>
-      <p v-reveal class="mx-auto mt-6 max-w-xl text-lg text-fog">
-        Start with the chatbot for prices and availability — or jump straight to a viewing on WhatsApp.
-      </p>
-      <div v-reveal class="mt-9 flex flex-wrap justify-center gap-4">
-        <button type="button" class="btn-mint" @click="openChat">
-          <BaseIcon name="chat" :size="16" /> Find my room
-        </button>
-        <a :href="whatsapp" target="_blank" rel="noopener" class="btn-sun">
-          <BaseIcon name="whatsapp" :size="16" /> Book a viewing
-        </a>
+    <section class="mx-auto max-w-6xl px-5 py-24 text-center">
+      <div v-reveal class="plan relative overflow-hidden rounded-3xl bg-slate/40 border border-mist/10 p-10 sm:p-16 glass">
+        <p class="kicker text-sun">Apply today, move in this week</p>
+        <h2 class="mx-auto mt-4 max-w-3xl font-display text-4xl leading-tight tracking-tight text-mist sm:text-6xl">
+          Your room is ready<br />when <span class="text-mint">you are.</span>
+        </h2>
+        <p class="mx-auto mt-6 max-w-xl text-lg text-fog">
+          Start with the chatbot for prices and availability — or jump straight to a viewing on WhatsApp.
+        </p>
+        <div class="mt-9 flex flex-wrap justify-center gap-4">
+          <button type="button" class="btn-mint cursor-pointer" @click="openChat">
+            <BaseIcon name="chat" :size="16" /> Find my room
+          </button>
+          <a :href="whatsapp" target="_blank" rel="noopener" class="btn-sun cursor-pointer">
+            <BaseIcon name="whatsapp" :size="16" /> Book a viewing
+          </a>
+        </div>
       </div>
     </section>
   </div>

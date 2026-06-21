@@ -74,16 +74,21 @@ const timeline = [
       <!-- 3 steps -->
       <div class="relative mt-16 grid gap-10 md:grid-cols-3">
         <div
-          class="pointer-events-none absolute left-[16%] right-[16%] top-10 hidden border-t-2 border-mist/15 md:block"
+          class="pointer-events-none absolute left-[16%] right-[16%] top-10 hidden border-t border-mist/10 md:block"
           aria-hidden="true"
         />
-        <article v-for="(s, i) in steps" :key="s.n" v-reveal="i * 120" class="relative">
-          <div class="relative z-10 flex size-20 items-center justify-center bg-mint text-night shadow-glow" style="border-radius: 999px 999px 14px 14px">
-            <BaseIcon :name="s.icon" :size="32" />
+        <article 
+          v-for="(s, i) in steps" 
+          :key="s.n" 
+          v-reveal="i * 120" 
+          class="relative rounded-3xl bg-slate/30 border border-mist/10 p-6 glass hover-glow transition-all duration-300"
+        >
+          <div class="relative z-10 flex size-16 items-center justify-center bg-mint text-night shadow-glow" style="border-radius: 999px 999px 12px 12px">
+            <BaseIcon :name="s.icon" :size="28" />
           </div>
-          <p class="mt-6 font-mono text-sm font-bold text-sun">Step {{ s.n }}</p>
-          <h2 class="mt-2 font-display text-2xl text-mist">{{ s.title }}</h2>
-          <p class="mt-3 text-sm leading-relaxed text-fog">{{ s.text }}</p>
+          <p class="mt-6 font-mono text-xs font-bold text-sun">Step {{ s.n }}</p>
+          <h2 class="mt-1 font-display text-xl text-mist">{{ s.title }}</h2>
+          <p class="mt-2 text-xs leading-relaxed text-fog">{{ s.text }}</p>
         </article>
       </div>
 
@@ -98,7 +103,7 @@ const timeline = [
             v-for="(c, i) in channels"
             :key="c.title"
             v-reveal="i * 80"
-            class="plan rounded-2xl bg-slate p-7 text-mist ring-1 ring-mist/10"
+            class="plan rounded-3xl bg-slate/30 border border-mist/10 p-7 text-mist glass hover-glow transition-all duration-300"
           >
             <span class="grid size-12 place-items-center bg-night text-mint" style="border-radius: 999px 999px 10px 10px">
               <BaseIcon :name="c.icon" :size="24" />
@@ -124,20 +129,20 @@ const timeline = [
               v-for="(t, i) in timeline"
               :key="t.label"
               v-reveal="i * 60"
-              class="relative flex gap-6 pb-10 last:pb-0"
+              class="relative flex gap-6 pb-10 last:pb-0 group"
             >
               <div
                 v-if="i < timeline.length - 1"
-                class="absolute bottom-0 left-6 top-12 border-l-2 border-mist/15"
+                class="absolute bottom-0 left-6 top-12 border-l border-mint/20 group-hover:border-mint/50 transition-colors duration-300"
                 aria-hidden="true"
               />
-              <span class="relative z-10 grid size-12 shrink-0 place-items-center border-2 border-sun/50 bg-deep text-sun" style="border-radius: 999px 999px 10px 10px">
+              <span class="relative z-10 grid size-12 shrink-0 place-items-center border border-sun/30 bg-deep text-sun group-hover:border-sun group-hover:text-sun group-hover:scale-105 transition-all duration-300 shadow-sm" style="border-radius: 999px 999px 10px 10px">
                 <BaseIcon :name="t.icon" :size="20" />
               </span>
-              <div class="pt-1.5">
-                <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-fog/70">{{ String(i + 1).padStart(2, '0') }}</p>
-                <h3 class="mt-1 font-display text-xl">{{ t.label }}</h3>
-                <p class="mt-1.5 text-sm leading-relaxed text-fog">{{ t.text }}</p>
+              <div class="pt-1.5 transition-transform duration-300 group-hover:translate-x-1">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-fog/50">{{ String(i + 1).padStart(2, '0') }}</p>
+                <h3 class="mt-0.5 font-display text-lg text-mist group-hover:text-mint transition-colors duration-300">{{ t.label }}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-fog">{{ t.text }}</p>
               </div>
             </li>
           </ol>
@@ -147,8 +152,8 @@ const timeline = [
     </div>
 
     <!-- promise + CTA — daylight inversion -->
-    <section class="mx-auto max-w-6xl px-5 pt-24 text-center">
-      <div v-reveal class="plan mx-auto max-w-2xl rounded-3xl bg-mist p-10 text-night sm:p-12">
+    <section class="mx-auto max-w-6xl px-5 py-24 text-center">
+      <div v-reveal class="plan mx-auto max-w-2xl rounded-[32px] bg-mist p-10 text-night sm:p-12 border border-mint shadow-lifted">
         <span class="mx-auto grid size-14 place-items-center bg-night text-mint" style="border-radius: 999px 999px 12px 12px">
           <BaseIcon name="check" :size="26" />
         </span>
@@ -159,10 +164,10 @@ const timeline = [
           within 14 days, documented inspection and all.
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a :href="whatsapp" target="_blank" rel="noopener" class="btn-night">
+          <a :href="whatsapp" target="_blank" rel="noopener" class="btn-night cursor-pointer">
             <BaseIcon name="whatsapp" :size="16" /> Start on WhatsApp
           </a>
-          <button type="button" class="btn-outline-night" @click="openChat">
+          <button type="button" class="btn-outline-night cursor-pointer" @click="openChat">
             <BaseIcon name="chat" :size="16" /> Ask the chatbot
           </button>
         </div>

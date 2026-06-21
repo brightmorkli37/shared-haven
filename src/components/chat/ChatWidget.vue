@@ -563,8 +563,8 @@ const STATUS_META = {
 /* faint floor-plan grid behind the conversation */
 .blueprint {
   background-image:
-    linear-gradient(rgb(238 242 248 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(238 242 248 / 0.05) 1px, transparent 1px);
+    linear-gradient(var(--blueprint-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 .typing-dot {
