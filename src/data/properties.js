@@ -18,6 +18,8 @@ export const PROPERTIES = [
       { type: 'Ensuite room · AC', price: 2600 },
     ],
     keywords: ['osu', 'oxford street', 'ridge', 'central accra'],
+    // Real photos — first one is the card cover. Add more per house as they're shot.
+    photos: ['/photos/apartment1.png'],
   },
   {
     id: 'adabraka',
@@ -34,6 +36,7 @@ export const PROPERTIES = [
       { type: 'Ensuite room · AC', price: 1900 },
     ],
     keywords: ['adabraka', 'cheap', 'cheapest', 'affordable', 'budget', 'downtown', 'circle'],
+    photos: ['/photos/apartment2.png'],
   },
   {
     id: 'labone',
@@ -50,6 +53,7 @@ export const PROPERTIES = [
       { type: 'Ensuite room · AC', price: 2800 },
     ],
     keywords: ['labone', 'cantonments', 'premium', 'quiet', 'embassy'],
+    photos: ['/photos/apartment1.png'],
   },
   {
     id: 'spintex',
@@ -66,6 +70,7 @@ export const PROPERTIES = [
       { type: 'Ensuite room · AC', price: 2000 },
     ],
     keywords: ['spintex', 'airport', 'tema', 'baatsona', 'sakumono', 'east legon'],
+    photos: ['/photos/apartment2.png'],
   },
 ]
 

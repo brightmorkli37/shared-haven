@@ -575,7 +575,7 @@ const showSetupGuide = ref(false)
             <input
               v-model="form.phone"
               type="tel"
-              placeholder="053 320 9953"
+              placeholder="054 677 2297"
               class="mt-2 w-full rounded-xl border-2 border-mist/15 bg-night px-4 py-3 text-sm text-mist focus:border-mint focus:outline-none"
             />
           </label>

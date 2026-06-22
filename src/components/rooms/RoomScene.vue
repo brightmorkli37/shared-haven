@@ -7,6 +7,10 @@ import { computed } from 'vue'
 
 const props = defineProps({
   variant: { type: String, default: 'hero' }, // hero | osu | adabraka | labone | spintex
+  // Drop in a real photo URL (or imported asset) to replace the illustration —
+  // e.g. <RoomScene image="/houses/osu-01.jpg" />. Falls back to the SVG scene.
+  image: { type: String, default: '' },
+  alt: { type: String, default: '' },
 })
 
 const SCENES = {
@@ -21,7 +25,17 @@ const s = computed(() => SCENES[props.variant] || SCENES.hero)
 </script>
 
 <template>
-  <svg viewBox="0 0 400 320" class="block h-full w-full" role="img" aria-label="Illustration of a furnished Shared Haven room at dusk">
+  <!-- real photo, once a house is furnished and shot -->
+  <img
+    v-if="image"
+    :src="image"
+    :alt="alt || 'A furnished Shared Haven room'"
+    loading="lazy"
+    class="block w-full aspect-[5/4] object-cover"
+  />
+
+  <!-- illustrated fallback -->
+  <svg v-else viewBox="0 0 400 320" class="block h-full w-full" role="img" aria-label="Illustration of a furnished Shared Haven room at dusk">
     <!-- wall & floor -->
     <rect width="400" height="320" :fill="s.wall" />
     <rect y="252" width="400" height="68" :fill="s.floor" />

@@ -7,8 +7,8 @@ export const BUSINESS = {
   tagline: 'One month’s rent. Not two years.',
   area: 'Osu · Adabraka · Labone · Spintex, Accra',
   address: 'Houses across Osu, Adabraka, Labone & Spintex — Accra, Ghana',
-  whatsappDisplay: '+233 53 320 9953',
-  whatsappNumber: '233533209953',
+  whatsappDisplay: '+233 54 677 2297',
+  whatsappNumber: '233546772297',
   payments: 'Mobile Money (MoMo) — 2% off when you set up auto-pay',
   hours: [
     { days: 'Monday – Friday', time: '9:00 am – 6:00 pm' },

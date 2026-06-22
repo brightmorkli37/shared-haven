@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import BaseIcon from '../components/BaseIcon.vue'
 import RoomScene from '../components/rooms/RoomScene.vue'
 import LightsDivider from '../components/LightsDivider.vue'
+import Testimonials from '../components/Testimonials.vue'
 import { PROPERTIES, LANDLORD, MOVE_IN } from '../data/properties'
 import { BUSINESS, waLink } from '../data/business'
 import { openChat } from '../chat/useChat'
@@ -149,10 +150,10 @@ const promises = [
             aria-hidden="true"
           />
           <div class="arch relative overflow-hidden bg-slate shadow-lifted ring-1 ring-mist/20">
-            <RoomScene variant="hero" />
+            <RoomScene variant="hero" image="/photos/apartment1.png" alt="A Shared Haven co-living house in Accra" />
           </div>
           <div class="absolute -bottom-5 left-1/2 -translate-x-1/2">
-            <span class="plate whitespace-nowrap shadow-plate">Room 03 · move-in ready</span>
+            <span class="plate whitespace-nowrap shadow-plate">Shared Haven · move-in ready</span>
           </div>
         </div>
       </div>
@@ -344,7 +345,12 @@ const promises = [
         >
           <div>
             <div class="arch mx-4 mt-4 overflow-hidden bg-slate/50">
-              <RoomScene :variant="p.id" class="transition-transform duration-500 group-hover:scale-105" />
+              <RoomScene
+                :variant="p.id"
+                :image="p.photos?.[0] || ''"
+                :alt="`A room at Shared Haven ${p.area}`"
+                class="transition-transform duration-500 group-hover:scale-105"
+              />
             </div>
             <div class="p-5">
               <h3 class="font-display text-lg leading-tight text-mist">{{ p.area }}</h3>
@@ -380,6 +386,9 @@ const promises = [
         </div>
       </div>
     </section>
+
+    <!-- ========================= TESTIMONIALS ========================= -->
+    <Testimonials />
 
     <!-- ========================== LANDLORDS ========================== -->
     <section class="mx-auto max-w-6xl px-5 pt-24">

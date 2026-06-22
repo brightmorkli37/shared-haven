@@ -126,7 +126,7 @@ function viewingLink(p) {
         class="overflow-hidden rounded-3xl bg-slate/30 border border-mist/10 glass hover-glow transition-all duration-300"
       >
         <div class="relative">
-          <RoomScene :variant="p.id" />
+          <RoomScene :variant="p.id" :image="p.photos?.[0] || ''" :alt="`A room at Shared Haven ${p.area}`" />
           <span class="plate absolute left-4 top-4 border border-mist/10">{{ p.rooms }} rooms · {{ p.area }}</span>
           <span
             v-if="p.femaleFloor"
